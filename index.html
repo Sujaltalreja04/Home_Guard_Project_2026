@@ -1,0 +1,1000 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Residential Face Recognition System</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Inter', -apple-system, sans-serif;
+            background: linear-gradient(135deg, #0a0a0c 0%, #15181c 100%);
+            min-height: 100vh;
+            display: flex; justify-content: center; align-items: center;
+            padding: 20px;
+            color: #d1d5db;
+        }
+
+        .container {
+            background: #1a1d24;
+            border-radius: 16px;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5), 0 0 0 1px rgba(255, 255, 255, 0.05);
+            max-width: 1200px;
+            width: 100%;
+            overflow: hidden;
+            border: 1px solid #2a303c;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #22262e 0%, #16191f 100%);
+            border-bottom: 1px solid #2a303c;
+            color: #f3f4f6;
+            padding: 35px 30px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 2.2em; margin-bottom: 12px; font-weight: 700;
+            letter-spacing: -0.5px;
+            text-shadow: 0 2px 4px rgba(0,0,0,0.5);
+        }
+
+        .header p { font-size: 1.05em; color: #9ca3af; font-weight: 400; }
+
+        .content {
+            display: grid; grid-template-columns: 1fr 1fr; gap: 25px; padding: 30px;
+        }
+
+        .video-section { display: flex; flex-direction: column; gap: 15px; }
+
+        .video-container {
+            position: relative; background: #000; border-radius: 12px;
+            overflow: hidden; aspect-ratio: 4/3; display: flex;
+            justify-content: center; align-items: center;
+            border: 2px solid #2a303c;
+            box-shadow: inset 0 0 50px rgba(0,0,0,0.8);
+        }
+
+        .video-container img { max-width: 100%; max-height: 100%; object-fit: contain; }
+
+        .video-status {
+            position: absolute; top: 15px; right: 15px;
+            background: rgba(0, 0, 0, 0.6); border: 1px solid #374151;
+            color: #d1d5db; padding: 6px 14px; border-radius: 20px;
+            font-size: 0.85em; font-weight: 600;
+            backdrop-filter: blur(4px);
+        }
+
+        .video-status.running { background: rgba(16, 185, 129, 0.15); border-color: #10b981; color: #10b981; }
+
+        .controls { display: flex; gap: 15px; justify-content: center; }
+
+        button {
+            padding: 14px 32px; font-size: 0.95em; border: none; border-radius: 8px;
+            cursor: pointer; font-weight: 600; transition: all 0.2s ease;
+            text-shadow: 0 1px 1px rgba(0,0,0,0.4);
+            letter-spacing: 0.5px;
+        }
+
+        .btn-start { background: linear-gradient(to bottom, #4b5563, #374151); color: #fff; box-shadow: 0 4px 15px rgba(0,0,0,0.3), inset 0 1px 0 rgba(255,255,255,0.1); border: 1px solid #1f2937; }
+        .btn-start:hover:not(:disabled) { background: linear-gradient(to bottom, #6b7280, #4b5563); transform: translateY(-1px); box-shadow: 0 6px 20px rgba(0,0,0,0.4), inset 0 1px 0 rgba(255,255,255,0.2); }
+        
+        .btn-stop { background: linear-gradient(to bottom, #991b1b, #7f1d1d); color: white; box-shadow: 0 4px 15px rgba(0,0,0,0.3), inset 0 1px 0 rgba(255,255,255,0.1); border: 1px solid #450a0a; }
+        .btn-stop:hover:not(:disabled) { background: linear-gradient(to bottom, #b91c1c, #991b1b); transform: translateY(-1px); box-shadow: 0 6px 20px rgba(0,0,0,0.4), inset 0 1px 0 rgba(255,255,255,0.2); }
+
+        button:disabled { opacity: 0.5; cursor: not-allowed; }
+
+        .sidebar { display: flex; flex-direction: column; gap: 20px; }
+
+        .stats-card {
+            background: #22262e; border: 1px solid #374151;
+            color: #e5e7eb; padding: 22px; border-radius: 12px;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+        }
+
+        .stats-card h3 { margin-bottom: 20px; font-size: 1.05em; color: #9ca3af; text-transform: uppercase; letter-spacing: 1px; font-weight: 700; }
+
+        .stat-item {
+            display: flex; justify-content: space-between; padding: 12px 0;
+            border-bottom: 1px solid #374151;
+        }
+        .stat-item:last-child { border-bottom: none; padding-bottom: 0; }
+        .stat-label { font-weight: 500; color: #9ca3af; font-size: 0.95em; }
+        .stat-value { font-weight: 600; color: #f3f4f6; }
+
+        .alert-card { background: linear-gradient(135deg, #2a2e37 0%, #1c1f26 100%); border-color: #374151; }
+
+        .detections-card {
+            background: #1c1f26; border: 1px solid #2a303c;
+            border-radius: 12px; padding: 22px; overflow-y: auto; max-height: 400px;
+        }
+
+        .detections-card h3 { color: #9ca3af; margin-bottom: 15px; font-size: 1.05em; text-transform: uppercase; letter-spacing: 1px; font-weight: 700;}
+        
+        .detection-item {
+            background: #252a32; padding: 15px; border-radius: 8px;
+            margin-bottom: 12px; border-left: 4px solid #9ca3af;
+            animation: slideIn 0.3s ease; border-top: 1px solid #374151;
+            border-right: 1px solid #374151; border-bottom: 1px solid #374151;
+        }
+
+        .detection-item.stranger { border-left-color: #ef4444; background: linear-gradient(to right, rgba(239, 68, 68, 0.05), #252a32); }
+
+        @keyframes slideIn { from { opacity: 0; transform: translateX(-10px); } to { opacity: 1; transform: translateX(0); } }
+
+        .detection-name { font-weight: 600; color: #f3f4f6; margin-bottom: 6px; font-size: 1em; letter-spacing: 0.5px; }
+        .detection-info { display: flex; justify-content: space-between; font-size: 0.85em; color: #9ca3af; }
+
+        .confidence { font-weight: 600; }
+        .confidence.high { color: #10b981; }
+        .confidence.low { color: #ef4444; }
+
+        .timestamp { color: #6b7280; }
+        .empty-state { text-align: center; color: #6b7280; padding: 40px 20px; font-style: italic; background: #1a1d24; border-radius: 8px; border: 1px dashed #374151; }
+
+        /* Loader */
+        .loader {
+            border: 3px solid #374151; border-top: 3px solid #9ca3af;
+            border-radius: 50%; width: 40px; height: 40px;
+            animation: spin 1s linear infinite; margin: 30px auto;
+        }
+        @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+
+        .upload-section {
+            background: #22262e; border: 1px solid #374151; color: #e5e7eb;
+            padding: 25px; border-radius: 12px; margin-top: 20px;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+        }
+
+        .upload-area {
+            border: 2px dashed #4b5563; border-radius: 8px; padding: 35px 20px;
+            text-align: center; cursor: pointer; transition: all 0.2s ease;
+            background: #1a1d24;
+        }
+        .upload-area:hover { border-color: #9ca3af; background: #252a32; }
+        .upload-area input { display: none; }
+
+        #uploadResult {
+            margin-top: 20px; padding: 20px; border-radius: 8px; background: #1a1d24;
+            border: 1px solid #374151; display: none;
+        }
+        .result-image { max-width: 100%; max-height: 400px; border-radius: 8px; margin-top: 15px; border: 1px solid #374151; box-shadow: 0 4px 15px rgba(0,0,0,0.2); }
+
+        /* DB and Chat Panels */
+        .advanced-section { margin-top: 10px; display: grid; grid-template-columns: 2fr 1fr; gap: 25px; padding: 0 30px 35px 30px; }
+        .db-panel, .chat-panel {
+            background: #22262e; border-radius: 12px; padding: 25px;
+            border: 1px solid #374151; box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+        }
+        .db-panel h3, .chat-panel h3 { color: #e5e7eb; margin-bottom: 20px; font-size: 1.05em; text-transform: uppercase; letter-spacing: 1px; border-bottom: 1px solid #374151; padding-bottom: 12px; font-weight: 700; }
+
+        .db-table-wrapper { max-height: 420px; overflow-y: auto; scrollbar-width: thin; scrollbar-color: #4b5563 #1a1d24; border: 1px solid #374151; border-radius: 8px; }
+        .db-table-wrapper::-webkit-scrollbar { width: 8px; }
+        .db-table-wrapper::-webkit-scrollbar-thumb { background: #4b5563; border-radius: 4px; }
+        
+        table { width: 100%; border-collapse: collapse; font-size: 0.9em; background: #1a1d24; }
+        th, td { padding: 14px 16px; text-align: left; border-bottom: 1px solid #2a303c; }
+        th { background: #16191f; position: sticky; top: 0; z-index: 10; color: #9ca3af; font-weight: 600; text-transform: uppercase; font-size: 0.85em; letter-spacing: 0.5px; }
+        tr:hover td { background: #22262e; }
+
+        .threat-high { color: #ef4444; font-weight: bold; }
+        .threat-med { color: #f59e0b; font-weight: bold; }
+        .threat-low { color: #10b981; font-weight: bold; }
+
+        .chat-history {
+            height: 350px; overflow-y: auto; background: #1a1d24; border: 1px solid #374151;
+            border-radius: 8px; padding: 20px; margin-bottom: 15px; display: flex; flex-direction: column; gap: 15px;
+            scrollbar-width: thin; scrollbar-color: #4b5563 #1a1d24;
+        }
+
+        .chat-msg { padding: 14px 18px; border-radius: 12px; max-width: 85%; font-size: 0.95em; line-height: 1.5; box-shadow: 0 2px 5px rgba(0,0,0,0.15); letter-spacing: 0.2px; }
+        .chat-user { background: linear-gradient(135deg, #4b5563 0%, #374151 100%); color: #f3f4f6; align-self: flex-end; border-bottom-right-radius: 4px; border: 1px solid #6b7280; }
+        .chat-ai { background: #252a32; color: #d1d5db; align-self: flex-start; border-bottom-left-radius: 4px; border: 1px solid #374151; }
+
+        .chat-input-area { display: flex; gap: 10px; }
+        .chat-input-area input {
+            flex: 1; padding: 14px 16px; background: #1a1d24; border: 1px solid #4b5563;
+            border-radius: 8px; color: #f3f4f6; font-size: 0.95em; transition: all 0.2s;
+            box-shadow: inset 0 2px 4px rgba(0,0,0,0.2);
+        }
+        .chat-input-area input:focus { outline: none; border-color: #9ca3af; box-shadow: inset 0 2px 4px rgba(0,0,0,0.2), 0 0 0 2px rgba(156, 163, 175, 0.2); }
+        .chat-input-area button { background: linear-gradient(to bottom, #4b5563, #374151); color: white; padding: 12px 24px; border-radius: 8px; border: 1px solid #1f2937; font-weight: 600; box-shadow: 0 2px 5px rgba(0,0,0,0.2); }
+        .chat-input-area button:hover { background: linear-gradient(to bottom, #6b7280, #4b5563); box-shadow: 0 4px 6px rgba(0,0,0,0.3); }
+
+        /* ====== MOBILE RESPONSIVE ====== */
+        @media (max-width: 900px) {
+            body { padding: 10px; align-items: flex-start; }
+            .container { border-radius: 12px; }
+            .content { grid-template-columns: 1fr; gap: 15px; padding: 15px; }
+            .advanced-section { grid-template-columns: 1fr; padding: 0 15px 20px 15px; gap: 15px; }
+            .header { padding: 20px 16px; }
+            .header h1 { font-size: 1.5em; }
+            .header p { font-size: 0.9em; }
+            .controls button { padding: 12px 20px; font-size: 0.9em; }
+            .stats-card, .db-panel, .chat-panel, .detections-card, .upload-section { border-radius: 10px; }
+            .stat-label, .stat-value { font-size: 0.9em; }
+            table { font-size: 0.82em; }
+            th, td { padding: 10px 10px; }
+            .chat-history { height: 260px; }
+        }
+        @media (max-width: 480px) {
+            body { padding: 6px; }
+            .header h1 { font-size: 1.25em; }
+            .content, .advanced-section { padding: 10px; }
+            .controls { flex-direction: row; gap: 8px; }
+            .controls button { flex: 1; padding: 12px 8px; font-size: 0.85em; }
+            .db-table-wrapper { overflow-x: auto; }
+            .chat-input-area input { padding: 11px 12px; font-size: 0.9em; }
+            .chat-input-area button { padding: 11px 14px; font-size: 0.85em; }
+            th:nth-child(4), td:nth-child(4) { display: none; } /* hide AI analysis on tiny screens */
+        }
+
+        /* ====== DYNAMIC ANIMATIONS ====== */
+        @keyframes pulse-red {
+            0%, 100% { box-shadow: 0 0 0 0 rgba(239,68,68,0.4); }
+            50% { box-shadow: 0 0 0 8px rgba(239,68,68,0); }
+        }
+        .detection-item.stranger { animation: slideIn 0.3s ease, pulse-red 2s ease-in-out 1; }
+
+        @keyframes fadeIn { from { opacity:0; transform: translateY(6px); } to { opacity:1; transform: translateY(0); } }
+        .chat-msg { animation: fadeIn 0.25s ease; }
+
+        /* Live dot indicator */
+        .live-dot {
+            display: inline-block; width: 8px; height: 8px; border-radius: 50%;
+            background: #10b981; margin-right: 6px;
+            animation: blink 1.4s ease-in-out infinite;
+        }
+        @keyframes blink { 0%,100%{opacity:1;} 50%{opacity:0.2;} }
+
+        /* Stats counter animation */
+        .stat-value { transition: color 0.3s ease; }
+        .stat-value.flash { color: #ef4444 !important; }
+
+        /* Upload drag active */
+        .upload-area.drag-active { border-color: #9ca3af !important; background: #252a32 !important; transform: scale(1.01); }
+
+        /* Scrollbar */
+        * { scrollbar-width: thin; scrollbar-color: #4b5563 #1a1d24; }
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-thumb { background: #4b5563; border-radius: 3px; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🛡️ Residential Security System</h1>
+            <p>AI-powered face recognition &amp; real-time threat monitoring</p>
+        </div>
+
+        <div class="content">
+            <div class="video-section">
+                <div class="video-container">
+                    <video id="videoElement" style="width: 100%; height: 100%; display: none; object-fit: cover;"></video>
+                    <canvas id="videoCanvas" style="width: 100%; height: 100%; background: black; display: none;"></canvas>
+                    <div id="videoPlaceholder" style="color: white; text-align: center; position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);">
+                        <p>👁️ Video feed will appear here</p>
+                        <p style="font-size: 0.9em; opacity: 0.7;">Click "Start" to begin (camera permission required)</p>
+                    </div>
+                    <div class="video-status" id="videoStatus">Stopped</div>
+                </div>
+
+                <div class="controls">
+                    <button class="btn-start" id="startBtn" onclick="startRecognition()">▶ Start</button>
+                    <button class="btn-stop" id="stopBtn" onclick="stopRecognition()" disabled>⏹ Stop</button>
+                </div>
+
+                <div class="upload-section">
+                    <h3>📸 Image Recognition</h3>
+                    <p style="margin: 10px 0 20px 0; opacity: 0.9;">Upload a photo to recognize faces and get instant email alerts for strangers</p>
+                    <div class="upload-area" onclick="document.getElementById('imageInput').click()">
+                        <input type="file" id="imageInput" accept="image/*" onchange="handleImageUpload()">
+                        <p style="margin: 0; font-size: 14px;">📁 Click to upload or drag & drop an image</p>
+                    </div>
+                    <div id="uploadResult">
+                        <div id="resultText"></div>
+                        <img id="resultImage" class="result-image" style="display: none;">
+                    </div>
+                </div>
+            </div>
+
+            <div class="sidebar">
+                <div class="stats-card">
+                    <h3>📊 System Status</h3>
+                    <div class="stat-item">
+                        <span class="stat-label">Status:</span>
+                        <span class="stat-value" id="statusValue">Stopped</span>
+                    </div>
+                    <div class="stat-item">
+                        <span class="stat-label">Detections:</span>
+                        <span class="stat-value" id="detectionsCount">0</span>
+                    </div>
+                    <div class="stat-item">
+                        <span class="stat-label">Strangers:</span>
+                        <span class="stat-value" id="strangersCount">0</span>
+                    </div>
+                    <div class="stat-item">
+                        <span class="stat-label">Known Residents:</span>
+                        <span class="stat-value" id="knownCount">-</span>
+                    </div>
+                    <div class="stat-item">
+                        <span class="stat-label">Threshold:</span>
+                        <span class="stat-value" id="thresholdValue">0.65</span>
+                    </div>
+                </div>
+
+                <div class="stats-card alert-card">
+                    <h3>🚨 Alert Status</h3>
+                    <div class="stat-item">
+                        <span class="stat-label">Status:</span>
+                        <span class="stat-value" id="alertStatus" style="color:#10b981;">✓ Enabled</span>
+                    </div>
+                    <div class="stat-item">
+                        <span class="stat-label">Alert Email:</span>
+                        <span class="stat-value" id="alertEmail" style="font-size:0.85em;word-break:break-all;">-</span>
+                    </div>
+                    <button onclick="changeAlertEmail()" style="width:100%;padding:12px;margin-top:15px;background:rgba(239,68,68,0.15);color:#fca5a5;border:1px solid rgba(239,68,68,0.3);border-radius:8px;cursor:pointer;font-weight:600;">✉️ Change Email</button>
+                </div>
+
+                <div class="detections-card">
+                    <h3><span class="live-dot" id="liveDot" style="display:none;"></span>🔍 Recent Detections</h3>
+                    <div id="detectionsList">
+                        <div class="empty-state"><p>No detections yet</p></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="advanced-section">
+            <div class="db-panel">
+                <h3>🗄️ <span class="live-dot"></span> SQLite Security Logs (Live)</h3>
+                <div class="db-table-wrapper">
+                    <table id="dbTable">
+                        <thead>
+                            <tr>
+                                <th>Time</th>
+                                <th>Identity</th>
+                                <th>Threat / 10</th>
+                                <th>AI Detailed Analysis</th>
+                            </tr>
+                        </thead>
+                        <tbody id="dbTableBody">
+                            <tr><td colspan="4" style="text-align:center;">Loading database...</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div class="chat-panel">
+                <h3>💬 AI Assistant</h3>
+                <div class="chat-history" id="chatHistory">
+                    <div class="chat-msg chat-ai">Hello! I am monitoring the database logs. Ask me anything about recent events!</div>
+                </div>
+                <div class="chat-input-area">
+                    <input type="text" id="chatInput" placeholder="Ex: Did anyone show up at 5pm?" onkeypress="if(event.key === 'Enter') sendChat()">
+                    <button onclick="sendChat()" id="chatBtn">Send</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const API_BASE = window.location.origin;
+        let isRunning = false;
+        let mediaStream = null;
+        let videoElement = null;
+        let userEmail = null;
+        let recipientEmail = null;
+
+        // Show email setup dialog on page load
+        window.addEventListener('load', () => {
+            showEmailSetup();
+            loadStatus();
+            loadAlertConfig();
+            updateUI();
+        });
+
+        function showEmailSetup() {
+            if (localStorage.getItem('userName') && localStorage.getItem('recipientEmail')) {
+                recipientEmail = localStorage.getItem('recipientEmail');
+                return;
+            }
+
+            alert("To enable Security Alerts, please provide your contact details.");
+
+            const userName = prompt('👤 Enter your name:');
+            if (!userName) return;
+
+            const userEmailInput = prompt('📧 Enter your email (where you want to receive alerts):');
+            if (!userEmailInput) return;
+            
+            recipientEmail = userEmailInput;
+
+            // Save to config
+            saveUserConfig(userEmailInput);
+
+            // Store in localStorage
+            localStorage.setItem('userName', userName);
+            localStorage.setItem('recipientEmail', userEmailInput);
+
+            alert(`✓ Setup complete, ${userName}!\n\nAlerts will be sent to ${userEmailInput}.`);
+        }
+
+        async function saveUserConfig(recipientEmail) {
+            try {
+                const response = await fetch(`${API_BASE}/alert/config`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        recipient_email: recipientEmail,
+                        enabled: true
+                    })
+                });
+                const result = await response.json();
+                console.log('User config saved:', result);
+            } catch (error) {
+                console.error('Error saving config:', error);
+            }
+        }
+
+        // Fetch system status on load
+        async function loadStatus() {
+            try {
+                const response = await fetch(`${API_BASE}/status`);
+                const data = await response.json();
+                document.getElementById('knownCount').textContent = data.num_known;
+                document.getElementById('thresholdValue').textContent = data.threshold;
+            } catch (error) {
+                console.error('Error loading status:', error);
+            }
+        }
+
+        async function startRecognition() {
+            try {
+                console.log('Starting frontend camera recognition...');
+                
+                const stream = await navigator.mediaDevices.getUserMedia({ 
+                    video: { width: 640, height: 480 } 
+                });
+                
+                mediaStream = stream;
+                const video = document.getElementById('videoElement');
+                video.srcObject = stream;
+                
+                await new Promise(resolve => {
+                    video.onloadedmetadata = () => {
+                        video.play();
+                        resolve();
+                    };
+                });
+                
+                isRunning = true;
+                updateUI();
+                startVideoCapture();
+                startDetectionPolling();
+                console.log('Recognition started successfully');
+                
+            } catch (error) {
+                console.error('Error starting camera:', error);
+                alert('Failed to start camera: ' + error.message);
+            }
+        }
+        
+        function startVideoDisplay() {
+            const canvas = document.getElementById('videoCanvas');
+            const placeholder = document.getElementById('videoPlaceholder');
+            
+            canvas.style.display = 'block';
+            placeholder.style.display = 'none';
+            
+            canvas.width = 480;
+            canvas.height = 360;
+            
+            const ctx = canvas.getContext('2d');
+            let frameCount = 0;
+            
+            const displayFrame = () => {
+                if (!isRunning) {
+                    return;
+                }
+                
+                // Fetch the latest processed frame from backend
+                fetch(`${API_BASE}/frame`)
+                    .then(response => response.blob())
+                    .then(blob => {
+                        const img = new Image();
+                        img.onload = () => {
+                            ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+                            frameCount++;
+                        };
+                        img.src = URL.createObjectURL(blob);
+                    })
+                    .catch(err => console.error('Frame fetch error:', err));
+                
+                // Update frame ~15 times per second
+                setTimeout(displayFrame, 67);
+            };
+            
+            displayFrame();
+        }
+
+        async function stopRecognition() {
+            try {
+                isRunning = false;
+                
+                // Clear detection polling
+                if (detectionIntervalId) {
+                    clearInterval(detectionIntervalId);
+                    detectionIntervalId = null;
+                }
+                
+                if (mediaStream) {
+                    mediaStream.getTracks().forEach(track => track.stop());
+                    mediaStream = null;
+                }
+                
+                updateUI();
+                stopVideoCapture();
+            } catch (error) {
+                console.error('Error stopping recognition:', error);
+            }
+        }
+        
+        function stopVideoDisplay() {
+            const canvas = document.getElementById('videoCanvas');
+            const placeholder = document.getElementById('videoPlaceholder');
+            
+            canvas.style.display = 'none';
+            placeholder.style.display = 'block';
+        }
+
+        function updateUI() {
+            const running = isRunning;
+            document.getElementById('startBtn').disabled = running;
+            document.getElementById('stopBtn').disabled = !running;
+            document.getElementById('statusValue').textContent = running ? 'Running' : 'Stopped';
+            const statusEl = document.getElementById('videoStatus');
+            statusEl.textContent = running ? '🟢 Live' : '⚫ Stopped';
+            statusEl.classList.toggle('running', running);
+            // Show/hide live dot
+            const liveDot = document.getElementById('liveDot');
+            if (liveDot) liveDot.style.display = running ? 'inline-block' : 'none';
+        }
+
+        // Frame capture throttling
+        let lastFrameTime = 0;
+        const frameInterval = 200; // ms between frames (~5 FPS)
+        let isProcessing = false;
+        let nextFrameTimeout = null;
+        let detectionIntervalId = null;
+        let pendingFrames = 0;
+
+        function startVideoCapture() {
+            const video = document.getElementById('videoElement');
+            const canvas = document.getElementById('videoCanvas');
+            const placeholder = document.getElementById('videoPlaceholder');
+            
+            video.style.display = 'none';
+            canvas.style.display = 'block';
+            placeholder.style.display = 'none';
+            
+            canvas.width = 480;  // Reduced resolution
+            canvas.height = 360;
+            
+            const ctx = canvas.getContext('2d');
+            let frameCount = 0;
+            
+            const captureAndSendFrame = () => {
+                if (!isRunning) {
+                    if (nextFrameTimeout) clearTimeout(nextFrameTimeout);
+                    return;
+                }
+                
+                // Draw video to canvas
+                ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+                frameCount++;
+                
+                // Only send frame if not already processing
+                if (!isProcessing) {
+                    canvas.toBlob(blob => {
+                        fetchAnnotatedFrame(blob);
+                    }, 'image/jpeg', 0.7);  // Reduced quality
+                }
+                
+                // Schedule next frame with throttling
+                nextFrameTimeout = setTimeout(captureAndSendFrame, frameInterval);
+            };
+            
+            captureAndSendFrame();
+        }
+
+        async function fetchAnnotatedFrame(frameBlob) {
+            try {
+                if (isProcessing) {
+                    return; // Drop frame to prevent backpressure
+                }
+                
+                isProcessing = true;
+                
+                const formData = new FormData();
+                formData.append('frame', frameBlob);
+                
+                const response = await fetch(`${API_BASE}/process_frame`, {
+                    method: 'POST',
+                    body: formData,
+                    signal: AbortSignal.timeout(2000)  // 2 second timeout
+                });
+                
+                if (response.ok) {
+                    const blob = await response.blob();
+                    const img = new Image();
+                    img.onload = () => {
+                        const canvas = document.getElementById('videoCanvas');
+                        const ctx = canvas.getContext('2d');
+                        ctx.drawImage(img, 0, 0);
+                    };
+                    img.src = URL.createObjectURL(blob);
+                }
+            } catch (error) {
+                console.error('Error processing frame:', error);
+            } finally {
+                pendingFrames = Math.max(0, pendingFrames - 1);
+                if (pendingFrames === 0) {
+                    isProcessing = false;
+                }
+            }
+        }
+
+        function stopVideoCapture() {
+            const video = document.getElementById('videoElement');
+            const canvas = document.getElementById('videoCanvas');
+            const placeholder = document.getElementById('videoPlaceholder');
+            
+            // Clear any pending frame timeout
+            if (nextFrameTimeout) {
+                clearTimeout(nextFrameTimeout);
+                nextFrameTimeout = null;
+            }
+            
+            video.style.display = 'none';
+            canvas.style.display = 'none';
+            placeholder.style.display = 'block';
+        }
+
+        async function fetchDetections() {
+            try {
+                const response = await fetch(`${API_BASE}/detections`);
+                const data = await response.json();
+                updateDetections(data);
+            } catch (error) {
+                console.error('Error fetching detections:', error);
+            }
+        }
+
+        function updateDetections(data) {
+            document.getElementById('detectionsCount').textContent = data.count;
+            document.getElementById('strangersCount').textContent = data.strangers;
+
+            const list = document.getElementById('detectionsList');
+            if (data.detections.length === 0) {
+                list.innerHTML = '<div class="empty-state"><p>No detections</p></div>';
+                return;
+            }
+
+            // Check if any new strangers detected and play sound alert
+            data.detections.forEach(det => {
+                if (det.is_stranger && det.name === "Unknown") {
+                    playAlertSound();
+                }
+            });
+
+            list.innerHTML = data.detections.slice(0, 10).map(det => {
+                const confidence = (det.confidence * 100).toFixed(1);
+                const isStranger = det.is_stranger;
+                const time = new Date(det.timestamp).toLocaleTimeString();
+                
+                return `
+                    <div class="detection-item ${isStranger ? 'stranger' : ''}">
+                        <div class="detection-name">
+                            ${isStranger ? '⚠️' : '✓'} ${det.name}
+                        </div>
+                        <div class="detection-info">
+                            <span class="confidence ${confidence > 65 ? 'high' : 'low'}">
+                                ${confidence}% confidence
+                            </span>
+                            <span class="timestamp">${time}</span>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // Play alert sound
+        function playAlertSound() {
+            try {
+                const audioContext = new (window.AudioContext || window.webkitAudioContext)();
+                const oscillator = audioContext.createOscillator();
+                const gainNode = audioContext.createGain();
+
+                oscillator.connect(gainNode);
+                gainNode.connect(audioContext.destination);
+
+                oscillator.frequency.value = 800;
+                gainNode.gain.setValueAtTime(0.3, audioContext.currentTime);
+                gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.5);
+
+                oscillator.start(audioContext.currentTime);
+                oscillator.stop(audioContext.currentTime + 0.5);
+            } catch (e) {
+                console.log('Audio alert not available');
+            }
+        }
+
+        function startDetectionPolling() {
+            if (detectionIntervalId) {
+                clearInterval(detectionIntervalId);
+            }
+            detectionIntervalId = setInterval(() => {
+                if (isRunning) {
+                    fetchDetections();
+                } else {
+                    if (detectionIntervalId) {
+                        clearInterval(detectionIntervalId);
+                        detectionIntervalId = null;
+                    }
+                }
+            }, 1000);  // Poll every second
+        }
+
+        // Database Polling
+        let dbIntervalId = null;
+        async function fetchDatabaseEvents() {
+            try {
+                const response = await fetch(`${API_BASE}/api/database`);
+                const data = await response.json();
+                if (data.status === 'success') {
+                    const tbody = document.getElementById('dbTableBody');
+                    if (data.events.length === 0) {
+                        tbody.innerHTML = '<tr><td colspan="4" style="text-align: center;">No events logged in the database yet.</td></tr>';
+                        return;
+                    }
+                    
+                    tbody.innerHTML = data.events.map(ev => {
+                        const time = new Date(ev.timestamp).toLocaleTimeString([], {hour: '2-digit', minute:'2-digit', second:'2-digit'});
+                        let threatClass = 'threat-low';
+                        if (ev.threat_level >= 7) threatClass = 'threat-high';
+                        else if (ev.threat_level >= 4) threatClass = 'threat-med';
+                        
+                        const statusIcon = ev.is_stranger ? '⚠️' : '✓';
+                        
+                        return `
+                            <tr>
+                                <td style="white-space: nowrap; color: #666; font-size: 0.9em;">${time}</td>
+                                <td><strong>${statusIcon} ${ev.name}</strong></td>
+                                <td class="${threatClass}">${ev.threat_level}</td>
+                                <td style="font-size: 0.85em; color: #555;">${ev.description}</td>
+                            </tr>
+                        `;
+                    }).join('');
+                }
+            } catch (error) {
+                console.error('Error fetching DB events:', error);
+            }
+        }
+
+        // Start polling database every 3 seconds
+        setInterval(fetchDatabaseEvents, 3000);
+
+        // Chat functionality
+        async function sendChat() {
+            const input = document.getElementById('chatInput');
+            const btn = document.getElementById('chatBtn');
+            const history = document.getElementById('chatHistory');
+            const text = input.value.trim();
+            
+            if (!text) return;
+            
+            // Add user message
+            history.innerHTML += `<div class="chat-msg chat-user">${text}</div>`;
+            input.value = '';
+            btn.disabled = true;
+            history.scrollTop = history.scrollHeight;
+            
+            // Add loading indicator
+            const loadingId = 'loading-' + Date.now();
+            history.innerHTML += `<div id="${loadingId}" class="chat-msg chat-ai" style="opacity: 0.6;">Thinking... (Reading DB)</div>`;
+            history.scrollTop = history.scrollHeight;
+            
+            try {
+                const response = await fetch(`${API_BASE}/api/chat`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ query: text })
+                });
+                
+                const data = await response.json();
+                
+                // Remove loading indicator
+                document.getElementById(loadingId).remove();
+                
+                // Add AI response
+                history.innerHTML += `<div class="chat-msg chat-ai">${data.response.replace(/\n/g, '<br>')}</div>`;
+            } catch (error) {
+                document.getElementById(loadingId).remove();
+                history.innerHTML += `<div class="chat-msg chat-ai" style="color: red;">Error connecting to AI Assistant.</div>`;
+            } finally {
+                btn.disabled = false;
+                history.scrollTop = history.scrollHeight;
+            }
+        }
+
+        // Initialize on page load
+        window.addEventListener('load', () => {
+            loadStatus();
+            updateUI();
+            fetchDatabaseEvents();
+        });
+
+        // Image upload handling
+        function handleImageUpload() {
+            const fileInput = document.getElementById('imageInput');
+            const file = fileInput.files[0];
+
+            if (!file) return;
+
+            uploadAndRecognize(file);
+        }
+
+        // Drag and drop support
+        const uploadArea = document.querySelector('.upload-area');
+        if (uploadArea) {
+            uploadArea.addEventListener('dragover', (e) => {
+                e.preventDefault();
+                uploadArea.classList.add('drag-active');
+            });
+            uploadArea.addEventListener('dragleave', () => {
+                uploadArea.classList.remove('drag-active');
+            });
+            uploadArea.addEventListener('drop', (e) => {
+                e.preventDefault();
+                uploadArea.classList.remove('drag-active');
+                const files = e.dataTransfer.files;
+                if (files.length > 0) uploadAndRecognize(files[0]);
+            });
+        }
+
+        async function uploadAndRecognize(file) {
+            try {
+                const formData = new FormData();
+                formData.append('file', file);
+
+                const response = await fetch(`${API_BASE}/upload-image`, {
+                    method: 'POST',
+                    body: formData
+                });
+
+                const result = await response.json();
+
+                if (result.status === 'success') {
+                    displayUploadResult(result);
+                } else {
+                    showUploadError(result.message);
+                }
+            } catch (error) {
+                console.error('Upload error:', error);
+                showUploadError(error.message);
+            }
+        }
+
+        function displayUploadResult(result) {
+            const resultDiv = document.getElementById('uploadResult');
+            const resultText = document.getElementById('resultText');
+            const resultImage = document.getElementById('resultImage');
+
+            let htmlContent = '<h4 style="margin-top: 0;">Recognition Results:</h4>';
+            
+            let strangerCount = 0;
+            let knownCount = 0;
+
+            result.results.forEach((res, idx) => {
+                if (res.is_stranger) {
+                    strangerCount++;
+                    htmlContent += `
+                        <div style="background: rgba(244,67,54,0.2); padding: 10px; margin: 8px 0; border-radius: 5px; border-left: 3px solid #f44336;">
+                            <strong>⚠️ STRANGER DETECTED</strong>
+                            <br>Confidence: ${(res.confidence * 100).toFixed(1)}%
+                            <br><small>🔔 Email alert sent!</small>
+                        </div>
+                    `;
+                } else {
+                    knownCount++;
+                    htmlContent += `
+                        <div style="background: rgba(76,175,80,0.2); padding: 10px; margin: 8px 0; border-radius: 5px; border-left: 3px solid #4CAF50;">
+                            <strong>✓ ${res.name}</strong>
+                            <br>Confidence: ${(res.confidence * 100).toFixed(1)}%
+                        </div>
+                    `;
+                }
+            });
+
+            htmlContent += `<p style="margin-top: 10px; font-size: 12px: opacity: 0.8;">Total: ${result.face_count} faces | Strangers: ${strangerCount} | Known: ${knownCount}</p>`;
+
+            resultText.innerHTML = htmlContent;
+            
+            if (result.annotated_frame) {
+                resultImage.src = 'data:image/jpeg;base64,' + result.annotated_frame;
+                resultImage.style.display = 'block';
+            }
+
+            resultDiv.style.display = 'block';
+        }
+
+        function showUploadError(message) {
+            const resultDiv = document.getElementById('uploadResult');
+            const resultText = document.getElementById('resultText');
+            const resultImage = document.getElementById('resultImage');
+
+            resultText.innerHTML = `<p style="color: #ffcdd2;"><strong>❌ Error:</strong> ${message}</p>`;
+            resultImage.style.display = 'none';
+            resultDiv.style.display = 'block';
+        }
+
+        // Cleanup on page unload
+        window.addEventListener('beforeunload', () => {
+            isRunning = false;
+            if (nextFrameTimeout) clearTimeout(nextFrameTimeout);
+            if (detectionIntervalId) clearInterval(detectionIntervalId);
+            if (mediaStream) {
+                mediaStream.getTracks().forEach(track => track.stop());
+            }
+        });
+
+        // Alert system functions
+        async function loadAlertConfig() {
+            try {
+                const response = await fetch(`${API_BASE}/alert/config`);
+                const config = await response.json();
+                recipientEmail = config.recipient_email || 'Not set';
+                document.getElementById('alertEmail').textContent = recipientEmail;
+            } catch (error) {
+                console.error('Error loading alert config:', error);
+            }
+        }
+
+        function changeAlertEmail() {
+            const recipient = prompt('📬 Enter your new email address for alerts:', recipientEmail || '');
+            if (!recipient) return;
+
+            updateAlertEmail(recipient);
+        }
+
+        async function updateAlertEmail(email) {
+            try {
+                const response = await fetch(`${API_BASE}/alert/config`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        recipient_email: email,
+                        enabled: true
+                    })
+                });
+                const result = await response.json();
+                if (result.status === 'success') {
+                    recipientEmail = email;
+                    localStorage.setItem('recipientEmail', email);
+                    document.getElementById('alertEmail').textContent = email;
+                    alert('✓ Email config updated successfully!');
+                } else {
+                    alert('Error: ' + result.message);
+                }
+            } catch (error) {
+                console.error('Error updating email:', error);
+                alert('Failed to update email: ' + error.message);
+            }
+        }
+    </script>
+</body>
+</html>
